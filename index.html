@@ -6,18 +6,27 @@
     <title>点击圆圈 → 绿色勾 + 文本横线（1s 渐变）</title>
     <style>
       :root {
-        --bg: #f6f7f9;
         --card: #ffffff;
-        --border: #F4F4F6; /* stroke-outer-stroke-light-grey */
+        --border: #F4F4F6;
         --text: #131619;
         --muted: #6B7280;
-        --brand: #22c55e; /* 绿色 */
         color-scheme: only light;
       }
-      html, body { margin: 0; min-height: 100%; background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif; }
-      .wrap { display: grid; place-items: center; min-height: 100vh; padding: 20px; }
+      html, body {
+        margin: 0;
+        padding: 0;
+        background: transparent;
+        color: var(--text);
+        font-family: -apple-system, BlinkMacSystemFont, "SF Pro", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      }
+      .wrap {
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
+        padding: 16px;
+        background: transparent;
+      }
       .card {
-        /* Figma card styles */
         display: flex;
         width: 275px;
         padding: 12px 16px;
@@ -26,167 +35,175 @@
         align-items: center;
         gap: 8px;
         border-radius: 12px;
-        border: 1px solid var(--stroke-outer-stroke-light-grey, #F4F4F6);
-        background: var(--White, #FFF);
-        /* Shadow/Light mode/Medium */
+        border: 1px solid var(--border);
+        background: var(--card);
         box-shadow: 0 12px 24px 0 rgba(19, 22, 25, 0.10), 0 6px 12px 0 rgba(19, 22, 25, 0.10);
         backdrop-filter: blur(5px);
         position: relative;
-        overflow: visible;
-        transition: height 200ms ease;
+        overflow: hidden;
+        transition: height 200ms ease, padding 200ms ease;
+        box-sizing: border-box;
       }
-      .card.is-finished { padding: 0; }
+      .card.is-finished {
+        padding: 0;
+        height: 360px;
+      }
       .card.is-finished .completion-img {
         position: absolute;
-        top: 0;
-        left: 0;
-        right: 0;
-        bottom: 0;
+        inset: 0;
         width: 100%;
         height: 100%;
         object-fit: cover;
-        z-index: 999;
-        display: block !important;
-        border: 3px solid red; /* 调试用边框 */
-        background: yellow; /* 调试用背景色 */
+        z-index: 20;
+        display: block;
       }
       .card.is-finished .header,
       .card.is-finished .progress,
-      .card.is-finished .collapsible { 
-        display: none !important; 
+      .card.is-finished .collapsible {
+        display: none;
       }
-      
 
       /* Header */
       .header { width: 100%; display: flex; align-items: center; justify-content: space-between; }
       .titlebar {
         display: flex; align-items: center; gap: 8px;
-        color: var(--text-primary-text-black, #000);
-        font-family: "SF Pro", -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+        color: #000;
         font-size: 16px;
-        font-style: normal;
         font-weight: 700;
-        line-height: 24px; /* 150% */
-        letter-spacing: 0;
+        line-height: 24px;
       }
       .icon-rocket { width: 16px; height: 16px; display: inline-grid; place-items: center; flex-shrink: 0; }
       .icon-rocket img { width: 16px; height: 16px; display: block; object-fit: contain; }
-      .chevron { width: 16px; height: 16px; opacity: .6; display: inline-grid; place-items: center; cursor: pointer; }
+      .chevron { width: 16px; height: 16px; opacity: .6; display: inline-grid; place-items: center; cursor: pointer; background: transparent; border: 0; padding: 0; }
       .chevron img { width: 16px; height: 16px; display: block; object-fit: contain; transition: transform 200ms ease, opacity 200ms ease; opacity: 1; }
 
       /* Progress */
-      .progress { width: 100%; display: flex; align-items: center; gap: 8px; align-self: stretch; }
+      .progress { width: 100%; display: flex; align-items: center; gap: 8px; }
       .track { position: relative; height: 4px; flex: 1; border-radius: 999px; background: #F1F4F6; overflow: hidden; }
       .bar { position: absolute; left: 0; top: 0; height: 100%; width: 0%; background: #0E72ED; border-radius: 999px; transition: width 300ms ease; }
       .thumb { display: none; }
       .count { font-size: 12px; color: #676774; min-width: 28px; text-align: right; }
-      .checklist { width: 100%; border-radius: 8px; border: 1px solid var(--stroke-inner-stroke-dark-grey, #F4F4F6); background: #FFF; overflow: hidden; box-sizing: border-box; }
+
+      .checklist { width: 100%; border-radius: 8px; border: 1px solid var(--border); background: #FFF; overflow: hidden; box-sizing: border-box; }
       .list { list-style: none; margin: 0; padding: 0; width: 100%; }
       .item {
         display: flex;
         padding: 10px 8px;
         justify-content: space-between;
         align-items: flex-start;
-        align-self: stretch;
         background: #FFF;
-        border-bottom: 1px solid var(--stroke-inner-stroke-dark-grey, #F4F4F6);
+        border-bottom: 1px solid var(--border);
       }
-      .item:first-child { border-radius: 0; }
-      .item + .item { margin-top: 0; }
       .item:last-child { border-bottom: none; }
-      .item:hover { background: #FFF; }
 
       /* 左侧圆圈（按钮） */
       .dot {
-        /* 纯 SVG 方案（无图片） */
         flex: 0 0 24px;
         width: 24px; height: 24px; border-radius: 50%;
         border: none;
         background: transparent;
         cursor: pointer;
         display: grid; place-items: center; position: relative; overflow: hidden;
+        padding: 0;
         transition: transform 200ms ease;
       }
-      .item:not(.done) .dot:hover { background: transparent; }
       .icon-incomplete, .icon-complete { width: 16px; height: 16px; display: block; }
       .icon-complete { display: none; }
       .item.done .icon-incomplete { display: none; }
       .item.done .icon-complete { display: block; }
-      /* 选中图标：移除灰色描边圈 */
       .icon-complete circle + circle,
       .icon-complete circle[stroke] { display: none; }
       .dot:focus-visible { outline: 2px solid #60a5fa; outline-offset: 2px; }
 
-      /* 纯 SVG 勾/圆，无额外图片资源 */
-
-      /* 文本：颜色可过渡；横线在内层 span 上，宽度随文字 */
+      /* 文本：1s 渐变变灰 + 横线 */
       .label {
         flex: 1;
-        color: var(--text-primary-text-black, #000);
-        font-family: "SF Pro", -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+        color: #000;
         font-size: 14px;
-        font-style: normal;
         font-weight: 400;
-        line-height: 20px; /* 142.857% */
+        line-height: 20px;
         transition: color 1s ease;
-        margin-left: 8px; /* 与打勾/圆圈的间距 */
+        margin-left: 8px;
       }
       .label-text { display: inline-block; position: relative; }
-      .label-text::after { content: ""; position: absolute; left: 0; right: 0; top: 55%; height: 1px; background: currentColor; transform: translateY(-50%); opacity: 0; transition: opacity 1s ease; }
-      .label-row { display: flex; align-items: center; gap: 10px; align-self: stretch; flex: 1; }
-      .row-arrow { width: 16px; height: 16px; display: block; object-fit: contain; }
+      .label-text::after {
+        content: "";
+        position: absolute;
+        left: 0; right: 0; top: 55%;
+        height: 1px;
+        background: currentColor;
+        transform: translateY(-50%);
+        opacity: 0;
+        transition: opacity 1s ease;
+      }
+      .label-row { display: flex; align-items: center; gap: 10px; flex: 1; }
+      .row-arrow { width: 16px; height: 16px; display: block; object-fit: contain; flex-shrink: 0; }
 
-      /* 折叠态：旋转图标，隐藏 checklist 与 footer */
-      .card.is-collapsed .chevron img { transform: rotate(180deg); }
-      .card.is-collapsed .checklist,
-      .card.is-collapsed .footer-link { display: none; }
-
-      /* 折叠态：仅旋转 chevron 并轻微淡出；内容通过高度动画折叠 */
+      /* 折叠态 */
       .card.is-collapsed .chevron img { transform: rotate(180deg); opacity: 0.85; }
-
-      /* 可折叠容器（包裹列表与底部链接） */
-      .collapsible { width: 100%; align-self: stretch; overflow: hidden; transition: height 200ms ease, opacity 200ms ease; opacity: 1; box-sizing: border-box; }
-      /* 完成态：隐藏所有内容 */
-      .card.is-finished .header,
-      .card.is-finished .progress,
-      .card.is-finished .collapsible { display: none; }
+      .collapsible { width: 100%; overflow: hidden; transition: height 200ms ease, opacity 200ms ease; opacity: 1; box-sizing: border-box; }
 
       /* Footer link */
       .footer-link {
         display: block;
         width: 100%;
-        padding: 12px 0 6px 0; /* 上距离border 12px，下距离底部6px */
+        padding: 12px 0 6px 0;
         text-align: left;
-        color: var(--Light-mode-blue-60, #0E72ED);
-        font-family: "SF Pro", -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+        color: #0E72ED;
         font-size: 12px;
-        font-style: normal;
-        font-weight: 400;
-        line-height: 16px; /* 133.333% */
+        line-height: 16px;
         text-decoration: none;
       }
       .footer-link:hover { text-decoration: underline; }
 
       /* 选中态 */
-      .item.done .dot { background: transparent; border: none; box-shadow: none; }
-      .item.done .label { color: #6B7280; }
+      .item.done .label { color: var(--muted); }
       .item.done .label-text::after { opacity: 1; }
-      
+
+      /* 重新打开按钮 */
+      .reopen-btn {
+        display: none;
+        padding: 8px 14px;
+        border-radius: 999px;
+        border: 1px solid #E5E7EB;
+        background: #FFFFFF;
+        color: #0E72ED;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        box-shadow: 0 6px 16px rgba(19, 22, 25, 0.12);
+      }
+
+      /* 完成态 Reset 按钮 */
+      .reset-btn {
+        position: absolute;
+        right: 12px;
+        bottom: 12px;
+        z-index: 40;
+        border: 1px solid #E5E7EB;
+        background: rgba(255, 255, 255, 0.92);
+        color: #0E72ED;
+        font-size: 11px;
+        font-weight: 600;
+        border-radius: 6px;
+        padding: 4px 8px;
+        cursor: pointer;
+      }
 
       @media (prefers-reduced-motion: reduce) {
-        .dot, .label { transition: none !important; }
+        .dot, .label, .label-text::after, .bar, .collapsible { transition: none !important; }
       }
     </style>
   </head>
   <body>
     <div class="wrap">
       <div class="card" role="group" aria-label="待办列表">
-        <img class="completion-img" src="./Finish1.png" alt="Completion" style="display: none; position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; z-index: 9999;" />
-      
-      <!-- 彩纸屑视频 -->
-      <video class="confetti-video" style="display: none; position: absolute; top: 20%; left: 50%; transform: translateX(-50%); width: 148px; height: 164px; object-fit: cover; z-index: 10000; pointer-events: none;" muted loop>
-        <source src="./Confetti.mp4" type="video/mp4">
-      </video>
+        <img class="completion-img" src="./Finish1.png" alt="Completion" style="display: none;" />
+        <video class="confetti-video" style="display: none; position: absolute; top: 20%; left: 50%; transform: translateX(-50%); width: 148px; height: 164px; object-fit: cover; z-index: 30; pointer-events: none;" muted playsinline>
+          <source src="./Confetti.mp4" type="video/mp4" />
+        </video>
+        <button class="reset-btn" id="resetBtn" type="button" style="display: none;">Reset</button>
+
         <div class="header">
           <div class="titlebar">
             <span class="icon-rocket" aria-hidden="true">
@@ -194,172 +211,175 @@
             </span>
             <span>Get Started</span>
           </div>
-          <span class="chevron" role="button" aria-label="折叠/展开">
+          <button class="chevron" type="button" aria-label="折叠/展开">
             <img id="chev" src="./Chevron.png" alt="" />
-          </span>
+          </button>
         </div>
+
         <div class="progress" aria-label="完成进度">
           <div class="track"><div class="bar" id="bar"></div><div class="thumb" id="thumb"></div></div>
           <div class="count" id="count">0/6</div>
         </div>
+
         <div class="collapsible">
           <div class="checklist">
             <ul class="list">
-          <li class="item">
-            <button class="dot" aria-label="完成此项" role="checkbox" aria-checked="false">
-              <svg class="icon-incomplete" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7.5" stroke="#B6B6C2" stroke-width="1" fill="none"/></svg>
-              <svg class="icon-complete" viewBox="0 0 16 16" aria-hidden="true">
-                <circle cx="8" cy="8" r="8" fill="#72CD8C"/>
-                <circle cx="8" cy="8" r="7.5" stroke="#B6B6C2" fill="none"/>
-                <path d="M4 8.5L7 11.5" stroke="#FFFFFF" stroke-linecap="round"/>
-                <path d="M7 11.5L12 5" stroke="#FFFFFF" stroke-linecap="round"/>
-              </svg>
-            </button>
-            <div class="label-row">
-              <div class="label"><span class="label-text">Turn on notifications</span></div>
-              <img class="row-arrow" src="./Blue chevron.png" alt="" />
-            </div>
-          </li>
-          <li class="item">
-            <button class="dot" aria-label="完成此项" role="checkbox" aria-checked="false">
-              <svg class="icon-incomplete" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7.5" stroke="#B6B6C2" stroke-width="1" fill="none"/></svg>
-              <svg class="icon-complete" viewBox="0 0 16 16" aria-hidden="true">
-                <circle cx="8" cy="8" r="8" fill="#72CD8C"/>
-                <circle cx="8" cy="8" r="7.5" stroke="#B6B6C2" fill="none"/>
-                <path d="M4 8.5L7 11.5" stroke="#FFFFFF" stroke-linecap="round"/>
-                <path d="M7 11.5L12 5" stroke="#FFFFFF" stroke-linecap="round"/>
-              </svg>
-            </button>
-            <div class="label-row">
-              <div class="label"><span class="label-text">Connect your calendar</span></div>
-              <img class="row-arrow" src="./Blue chevron.png" alt="" />
-            </div>
-          </li>
-          <li class="item">
-            <button class="dot" aria-label="完成此项" role="checkbox" aria-checked="false">
-              <svg class="icon-incomplete" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7.5" stroke="#B6B6C2" stroke-width="1" fill="none"/></svg>
-              <svg class="icon-complete" viewBox="0 0 16 16" aria-hidden="true">
-                <circle cx="8" cy="8" r="8" fill="#72CD8C"/>
-                <circle cx="8" cy="8" r="7.5" stroke="#B6B6C2" fill="none"/>
-                <path d="M4 8.5L7 11.5" stroke="#FFFFFF" stroke-linecap="round"/>
-                <path d="M7 11.5L12 5" stroke="#FFFFFF" stroke-linecap="round"/>
-              </svg>
-            </button>
-            <div class="label-row">
-              <div class="label"><span class="label-text">Allow screen sharing</span></div>
-              <img class="row-arrow" src="./Blue chevron.png" alt="" />
-            </div>
-          </li>
-          <li class="item">
-            <button class="dot" aria-label="完成此项" role="checkbox" aria-checked="false">
-              <svg class="icon-incomplete" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7.5" stroke="#B6B6C2" stroke-width="1" fill="none"/></svg>
-              <svg class="icon-complete" viewBox="0 0 16 16" aria-hidden="true">
-                <circle cx="8" cy="8" r="8" fill="#72CD8C"/>
-                <circle cx="8" cy="8" r="7.5" stroke="#B6B6C2" fill="none"/>
-                <path d="M4 8.5L7 11.5" stroke="#FFFFFF" stroke-linecap="round"/>
-                <path d="M7 11.5L12 5" stroke="#FFFFFF" stroke-linecap="round"/>
-              </svg>
-            </button>
-            <div class="label-row">
-              <div class="label"><span class="label-text">Schedule a meeting</span></div>
-              <img class="row-arrow" src="./Blue chevron.png" alt="" />
-            </div>
-          </li>
-          <li class="item">
-            <button class="dot" aria-label="完成此项" role="checkbox" aria-checked="false">
-              <svg class="icon-incomplete" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7.5" stroke="#B6B6C2" stroke-width="1" fill="none"/></svg>
-              <svg class="icon-complete" viewBox="0 0 16 16" aria-hidden="true">
-                <circle cx="8" cy="8" r="8" fill="#72CD8C"/>
-                <circle cx="8" cy="8" r="7.5" stroke="#B6B6C2" fill="none"/>
-                <path d="M4 8.5L7 11.5" stroke="#FFFFFF" stroke-linecap="round"/>
-                <path d="M7 11.5L12 5" stroke="#FFFFFF" stroke-linecap="round"/>
-              </svg>
-            </button>
-            <div class="label-row">
-              <div class="label"><span class="label-text">Add a virtual background</span></div>
-              <img class="row-arrow" src="./Blue chevron.png" alt="" />
-            </div>
-          </li>
-          <li class="item">
-            <button class="dot" aria-label="完成此项" role="checkbox" aria-checked="false">
-              <svg class="icon-incomplete" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7.5" stroke="#B6B6C2" stroke-width="1" fill="none"/></svg>
-              <svg class="icon-complete" viewBox="0 0 16 16" aria-hidden="true">
-                <circle cx="8" cy="8" r="8" fill="#72CD8C"/>
-                <circle cx="8" cy="8" r="7.5" stroke="#B6B6C2" fill="none"/>
-                <path d="M4 8.5L7 11.5" stroke="#FFFFFF" stroke-linecap="round"/>
-                <path d="M7 11.5L12 5" stroke="#FFFFFF" stroke-linecap="round"/>
-              </svg>
-            </button>
-            <div class="label-row">
-              <div class="label"><span class="label-text">Upload a profile picture</span></div>
-              <img class="row-arrow" src="./Blue chevron.png" alt="" />
-            </div>
-          </li>
+              <li class="item">
+                <button class="dot" aria-label="完成此项" role="checkbox" aria-checked="false">
+                  <svg class="icon-incomplete" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7.5" stroke="#B6B6C2" stroke-width="1" fill="none"/></svg>
+                  <svg class="icon-complete" viewBox="0 0 16 16" aria-hidden="true">
+                    <circle cx="8" cy="8" r="8" fill="#72CD8C"/>
+                    <path d="M4 8.5L7 11.5" stroke="#FFFFFF" stroke-linecap="round"/>
+                    <path d="M7 11.5L12 5" stroke="#FFFFFF" stroke-linecap="round"/>
+                  </svg>
+                </button>
+                <div class="label-row">
+                  <div class="label"><span class="label-text">Turn on notifications</span></div>
+                  <img class="row-arrow" src="./Blue chevron.png" alt="" />
+                </div>
+              </li>
+              <li class="item">
+                <button class="dot" aria-label="完成此项" role="checkbox" aria-checked="false">
+                  <svg class="icon-incomplete" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7.5" stroke="#B6B6C2" stroke-width="1" fill="none"/></svg>
+                  <svg class="icon-complete" viewBox="0 0 16 16" aria-hidden="true">
+                    <circle cx="8" cy="8" r="8" fill="#72CD8C"/>
+                    <path d="M4 8.5L7 11.5" stroke="#FFFFFF" stroke-linecap="round"/>
+                    <path d="M7 11.5L12 5" stroke="#FFFFFF" stroke-linecap="round"/>
+                  </svg>
+                </button>
+                <div class="label-row">
+                  <div class="label"><span class="label-text">Connect your calendar</span></div>
+                  <img class="row-arrow" src="./Blue chevron.png" alt="" />
+                </div>
+              </li>
+              <li class="item">
+                <button class="dot" aria-label="完成此项" role="checkbox" aria-checked="false">
+                  <svg class="icon-incomplete" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7.5" stroke="#B6B6C2" stroke-width="1" fill="none"/></svg>
+                  <svg class="icon-complete" viewBox="0 0 16 16" aria-hidden="true">
+                    <circle cx="8" cy="8" r="8" fill="#72CD8C"/>
+                    <path d="M4 8.5L7 11.5" stroke="#FFFFFF" stroke-linecap="round"/>
+                    <path d="M7 11.5L12 5" stroke="#FFFFFF" stroke-linecap="round"/>
+                  </svg>
+                </button>
+                <div class="label-row">
+                  <div class="label"><span class="label-text">Allow screen sharing</span></div>
+                  <img class="row-arrow" src="./Blue chevron.png" alt="" />
+                </div>
+              </li>
+              <li class="item">
+                <button class="dot" aria-label="完成此项" role="checkbox" aria-checked="false">
+                  <svg class="icon-incomplete" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7.5" stroke="#B6B6C2" stroke-width="1" fill="none"/></svg>
+                  <svg class="icon-complete" viewBox="0 0 16 16" aria-hidden="true">
+                    <circle cx="8" cy="8" r="8" fill="#72CD8C"/>
+                    <path d="M4 8.5L7 11.5" stroke="#FFFFFF" stroke-linecap="round"/>
+                    <path d="M7 11.5L12 5" stroke="#FFFFFF" stroke-linecap="round"/>
+                  </svg>
+                </button>
+                <div class="label-row">
+                  <div class="label"><span class="label-text">Schedule a meeting</span></div>
+                  <img class="row-arrow" src="./Blue chevron.png" alt="" />
+                </div>
+              </li>
+              <li class="item">
+                <button class="dot" aria-label="完成此项" role="checkbox" aria-checked="false">
+                  <svg class="icon-incomplete" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7.5" stroke="#B6B6C2" stroke-width="1" fill="none"/></svg>
+                  <svg class="icon-complete" viewBox="0 0 16 16" aria-hidden="true">
+                    <circle cx="8" cy="8" r="8" fill="#72CD8C"/>
+                    <path d="M4 8.5L7 11.5" stroke="#FFFFFF" stroke-linecap="round"/>
+                    <path d="M7 11.5L12 5" stroke="#FFFFFF" stroke-linecap="round"/>
+                  </svg>
+                </button>
+                <div class="label-row">
+                  <div class="label"><span class="label-text">Add a virtual background</span></div>
+                  <img class="row-arrow" src="./Blue chevron.png" alt="" />
+                </div>
+              </li>
+              <li class="item">
+                <button class="dot" aria-label="完成此项" role="checkbox" aria-checked="false">
+                  <svg class="icon-incomplete" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7.5" stroke="#B6B6C2" stroke-width="1" fill="none"/></svg>
+                  <svg class="icon-complete" viewBox="0 0 16 16" aria-hidden="true">
+                    <circle cx="8" cy="8" r="8" fill="#72CD8C"/>
+                    <path d="M4 8.5L7 11.5" stroke="#FFFFFF" stroke-linecap="round"/>
+                    <path d="M7 11.5L12 5" stroke="#FFFFFF" stroke-linecap="round"/>
+                  </svg>
+                </button>
+                <div class="label-row">
+                  <div class="label"><span class="label-text">Upload a profile picture</span></div>
+                  <img class="row-arrow" src="./Blue chevron.png" alt="" />
+                </div>
+              </li>
             </ul>
           </div>
-          <a class="footer-link" href="#" role="button">Don’t show again</a>
+          <a class="footer-link" id="dismissLink" href="#dismiss" role="button">Don’t show again</a>
         </div>
-
       </div>
+
+      <button class="reopen-btn" id="reopenBtn" type="button">Show Get Started</button>
     </div>
 
     <script>
-      // 点击左侧圆圈切换完成状态：1s 绿色勾动画 + 文本横线
-      (function(){
+      (function () {
         const items = Array.from(document.querySelectorAll('.item'));
         const countEl = document.getElementById('count');
         const bar = document.getElementById('bar');
-        const thumb = document.getElementById('thumb');
+        const card = document.querySelector('.card');
+        const completionImg = document.querySelector('.completion-img');
+        const confettiVideo = document.querySelector('.confetti-video');
+        const chevBtn = document.querySelector('.chevron');
+        const collapsible = document.querySelector('.collapsible');
+        const dismissLink = document.getElementById('dismissLink');
+        const reopenBtn = document.getElementById('reopenBtn');
+        const resetBtn = document.getElementById('resetBtn');
+
+        const setCollapsible = (open) => {
+          if (!open) {
+            collapsible.style.height = collapsible.scrollHeight + 'px';
+            requestAnimationFrame(() => {
+              collapsible.style.height = '0px';
+              collapsible.style.opacity = '0';
+            });
+          } else {
+            collapsible.style.height = collapsible.scrollHeight + 'px';
+            collapsible.style.opacity = '1';
+            setTimeout(() => {
+              if (!card.classList.contains('is-collapsed')) {
+                collapsible.style.height = 'auto';
+              }
+            }, 220);
+          }
+        };
 
         const updateProgress = () => {
           const total = items.length;
-          const done = items.filter(li => li.classList.contains('done')).length;
+          const done = items.filter((li) => li.classList.contains('done')).length;
           countEl.textContent = `${done}/${total}`;
           const ratio = total ? done / total : 0;
           bar.style.width = `${Math.max(0, Math.min(100, ratio * 100))}%`;
-          
-          const cardEl = document.querySelector('.card');
-          const completionImg = document.querySelector('.completion-img');
-          
+
           if (done === total && total > 0) {
-            // 隐藏所有其他内容
-            cardEl.querySelectorAll('.header, .progress, .collapsible').forEach(el => {
-              el.style.display = 'none';
-            });
-            
-            // 设置完成时的固定高度
-            cardEl.style.height = '360px';
-            
-            // 显示完成图片
+            card.classList.add('is-finished');
+            completionImg.src = './Finish1.png';
             completionImg.style.display = 'block';
-            completionImg.style.visibility = 'visible';
-            completionImg.style.opacity = '1';
-            completionImg.style.position = 'absolute';
-            completionImg.style.top = '0';
-            completionImg.style.left = '0';
-            completionImg.style.width = '100%';
-            completionImg.style.height = '100%';
-            completionImg.style.zIndex = '9999';
-            completionImg.style.objectFit = 'cover';
-            
-            // 启动彩纸屑视频
-            const confettiVideo = document.querySelector('.confetti-video');
+            resetBtn.style.display = 'block';
             confettiVideo.style.display = 'block';
-            confettiVideo.play();
-            
-            // 监听视频结束事件，然后切换到Finish2.png
-            confettiVideo.addEventListener('ended', () => {
-              completionImg.src = './Finish2.png';
-              confettiVideo.style.display = 'none';
-            }, { once: true });
-            
-            console.log('完成！显示完成图片', completionImg);
+            confettiVideo.currentTime = 0;
+            confettiVideo.play().catch(() => {});
+
+            confettiVideo.addEventListener(
+              'ended',
+              () => {
+                completionImg.src = './Finish2.png';
+                confettiVideo.style.display = 'none';
+              },
+              { once: true }
+            );
           } else {
-            // 恢复所有内容
-            cardEl.querySelectorAll('.header, .progress, .collapsible').forEach(el => {
-              el.style.display = '';
-            });
+            card.classList.remove('is-finished');
+            card.style.height = '';
             completionImg.style.display = 'none';
+            confettiVideo.pause();
+            confettiVideo.style.display = 'none';
+            resetBtn.style.display = 'none';
           }
         };
 
@@ -373,33 +393,46 @@
           };
           btn.addEventListener('click', toggle);
           btn.addEventListener('keydown', (e) => {
-            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              toggle();
+            }
           });
         });
-
-        updateProgress();
-
-        // 折叠/展开：切换类名并做高度动画
-        const card = document.querySelector('.card');
-        const chevBtn = document.querySelector('.chevron');
-        const collapsible = document.querySelector('.collapsible');
-
-        function setCollapsible(open) {
-          const contentHeight = open ? (collapsible.scrollHeight) : 0;
-          collapsible.style.height = contentHeight + 'px';
-          collapsible.style.opacity = open ? '1' : '0';
-        }
-
-        // 初始设为展开高度
-        setTimeout(() => setCollapsible(true), 0);
 
         chevBtn.addEventListener('click', () => {
           const collapsed = card.classList.toggle('is-collapsed');
           setCollapsible(!collapsed);
         });
+
+        dismissLink.addEventListener('click', (e) => {
+          e.preventDefault();
+          card.style.display = 'none';
+          reopenBtn.style.display = 'inline-block';
+        });
+
+        reopenBtn.addEventListener('click', () => {
+          card.style.display = 'flex';
+          reopenBtn.style.display = 'none';
+          if (!card.classList.contains('is-collapsed')) {
+            setCollapsible(true);
+          }
+        });
+
+        resetBtn.addEventListener('click', () => {
+          items.forEach((li) => {
+            li.classList.remove('done');
+            li.querySelector('.dot').setAttribute('aria-checked', 'false');
+          });
+          card.classList.remove('is-collapsed');
+          collapsible.style.height = 'auto';
+          collapsible.style.opacity = '1';
+          updateProgress();
+        });
+
+        collapsible.style.height = 'auto';
+        updateProgress();
       })();
     </script>
   </body>
-  </html>
-
-
+</html>
