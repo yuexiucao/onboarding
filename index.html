@@ -3,13 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>点击圆圈 → 绿色勾 + 文本横线（1s 渐变）</title>
+    <title>Zoom Onboarding Checklist</title>
     <style>
       :root {
         --card: #ffffff;
         --border: #F4F4F6;
         --text: #131619;
         --muted: #6B7280;
+        --link: #0E72ED;
         color-scheme: only light;
       }
       html, body {
@@ -56,6 +57,7 @@
         object-fit: cover;
         z-index: 20;
         display: block;
+        pointer-events: none;
       }
       .card.is-finished .header,
       .card.is-finished .progress,
@@ -80,8 +82,7 @@
       /* Progress */
       .progress { width: 100%; display: flex; align-items: center; gap: 8px; }
       .track { position: relative; height: 4px; flex: 1; border-radius: 999px; background: #F1F4F6; overflow: hidden; }
-      .bar { position: absolute; left: 0; top: 0; height: 100%; width: 0%; background: #0E72ED; border-radius: 999px; transition: width 300ms ease; }
-      .thumb { display: none; }
+      .bar { position: absolute; left: 0; top: 0; height: 100%; width: 0%; background: var(--link); border-radius: 999px; transition: width 300ms ease; }
       .count { font-size: 12px; color: #676774; min-width: 28px; text-align: right; }
 
       .checklist { width: 100%; border-radius: 8px; border: 1px solid var(--border); background: #FFF; overflow: hidden; box-sizing: border-box; }
@@ -143,52 +144,24 @@
       .card.is-collapsed .chevron img { transform: rotate(180deg); opacity: 0.85; }
       .collapsible { width: 100%; overflow: hidden; transition: height 200ms ease, opacity 200ms ease; opacity: 1; box-sizing: border-box; }
 
-      /* Footer link */
-      .footer-link {
+      /* 纯视觉文字：Don't show again（无交互） */
+      .footer-text {
         display: block;
         width: 100%;
         padding: 12px 0 6px 0;
         text-align: left;
-        color: #0E72ED;
+        color: var(--link);
+        font-family: -apple-system, BlinkMacSystemFont, "SF Pro", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
         font-size: 12px;
+        font-weight: 400;
         line-height: 16px;
-        text-decoration: none;
+        user-select: none;
+        cursor: default;
       }
-      .footer-link:hover { text-decoration: underline; }
 
       /* 选中态 */
       .item.done .label { color: var(--muted); }
       .item.done .label-text::after { opacity: 1; }
-
-      /* 重新打开按钮 */
-      .reopen-btn {
-        display: none;
-        padding: 8px 14px;
-        border-radius: 999px;
-        border: 1px solid #E5E7EB;
-        background: #FFFFFF;
-        color: #0E72ED;
-        font-size: 12px;
-        font-weight: 600;
-        cursor: pointer;
-        box-shadow: 0 6px 16px rgba(19, 22, 25, 0.12);
-      }
-
-      /* 完成态 Reset 按钮 */
-      .reset-btn {
-        position: absolute;
-        right: 12px;
-        bottom: 12px;
-        z-index: 40;
-        border: 1px solid #E5E7EB;
-        background: rgba(255, 255, 255, 0.92);
-        color: #0E72ED;
-        font-size: 11px;
-        font-weight: 600;
-        border-radius: 6px;
-        padding: 4px 8px;
-        cursor: pointer;
-      }
 
       @media (prefers-reduced-motion: reduce) {
         .dot, .label, .label-text::after, .bar, .collapsible { transition: none !important; }
@@ -199,10 +172,9 @@
     <div class="wrap">
       <div class="card" role="group" aria-label="待办列表">
         <img class="completion-img" src="./Finish1.png" alt="Completion" style="display: none;" />
-        <video class="confetti-video" style="display: none; position: absolute; top: 20%; left: 50%; transform: translateX(-50%); width: 148px; height: 164px; object-fit: cover; z-index: 30; pointer-events: none;" muted playsinline>
+        <video class="confetti-video" style="display: none; position: absolute; top: 20%; left: 50%; transform: translateX(-50%); width: 148px; height: 164px; object-fit: cover; z-index: 30; pointer-events: none;" muted loop playsinline>
           <source src="./Confetti.mp4" type="video/mp4" />
         </video>
-        <button class="reset-btn" id="resetBtn" type="button" style="display: none;">Reset</button>
 
         <div class="header">
           <div class="titlebar">
@@ -217,7 +189,7 @@
         </div>
 
         <div class="progress" aria-label="完成进度">
-          <div class="track"><div class="bar" id="bar"></div><div class="thumb" id="thumb"></div></div>
+          <div class="track"><div class="bar" id="bar"></div></div>
           <div class="count" id="count">0/6</div>
         </div>
 
@@ -310,11 +282,9 @@
               </li>
             </ul>
           </div>
-          <a class="footer-link" id="dismissLink" href="#dismiss" role="button">Don’t show again</a>
+          <span class="footer-text">Don’t show again</span>
         </div>
       </div>
-
-      <button class="reopen-btn" id="reopenBtn" type="button">Show Get Started</button>
     </div>
 
     <script>
@@ -327,9 +297,6 @@
         const confettiVideo = document.querySelector('.confetti-video');
         const chevBtn = document.querySelector('.chevron');
         const collapsible = document.querySelector('.collapsible');
-        const dismissLink = document.getElementById('dismissLink');
-        const reopenBtn = document.getElementById('reopenBtn');
-        const resetBtn = document.getElementById('resetBtn');
 
         const setCollapsible = (open) => {
           if (!open) {
@@ -360,26 +327,15 @@
             card.classList.add('is-finished');
             completionImg.src = './Finish1.png';
             completionImg.style.display = 'block';
-            resetBtn.style.display = 'block';
             confettiVideo.style.display = 'block';
             confettiVideo.currentTime = 0;
             confettiVideo.play().catch(() => {});
-
-            confettiVideo.addEventListener(
-              'ended',
-              () => {
-                completionImg.src = './Finish2.png';
-                confettiVideo.style.display = 'none';
-              },
-              { once: true }
-            );
           } else {
             card.classList.remove('is-finished');
             card.style.height = '';
             completionImg.style.display = 'none';
             confettiVideo.pause();
             confettiVideo.style.display = 'none';
-            resetBtn.style.display = 'none';
           }
         };
 
@@ -403,31 +359,6 @@
         chevBtn.addEventListener('click', () => {
           const collapsed = card.classList.toggle('is-collapsed');
           setCollapsible(!collapsed);
-        });
-
-        dismissLink.addEventListener('click', (e) => {
-          e.preventDefault();
-          card.style.display = 'none';
-          reopenBtn.style.display = 'inline-block';
-        });
-
-        reopenBtn.addEventListener('click', () => {
-          card.style.display = 'flex';
-          reopenBtn.style.display = 'none';
-          if (!card.classList.contains('is-collapsed')) {
-            setCollapsible(true);
-          }
-        });
-
-        resetBtn.addEventListener('click', () => {
-          items.forEach((li) => {
-            li.classList.remove('done');
-            li.querySelector('.dot').setAttribute('aria-checked', 'false');
-          });
-          card.classList.remove('is-collapsed');
-          collapsible.style.height = 'auto';
-          collapsible.style.opacity = '1';
-          updateProgress();
         });
 
         collapsible.style.height = 'auto';
