@@ -49,12 +49,17 @@
         user-select: none;
         pointer-events: none;
       }
-      .card {
+      /* 外层定位容器：保持卡片原有 275px 宽度比例，仅做整体等比例缩放 */
+      .card-anchor {
         position: absolute;
-        top: 30%;
-        right: 5.2%;
+        top: 41.2%;
+        right: -6.5%;
+        transform: scale(1.24);
+        transform-origin: bottom right;
+        z-index: 10;
+      }
+      .card {
         width: 275px;
-        max-width: 34%;
         display: flex;
         padding: 12px 16px;
         flex-direction: column;
@@ -69,7 +74,6 @@
         overflow: hidden;
         transition: height 200ms ease, padding 200ms ease;
         box-sizing: border-box;
-        z-index: 10;
       }
       .card.is-finished {
         padding: 0;
@@ -206,14 +210,17 @@
           object-fit: cover;
           z-index: 1;
         }
-        .card {
+        .card-anchor {
           position: relative;
           top: auto;
           right: auto;
-          width: 275px;
-          max-width: calc(100% - 24px);
+          transform: none;
           margin: 16px auto;
           z-index: 10;
+        }
+        .card {
+          width: 275px;
+          max-width: calc(100% - 24px);
         }
       }
 
@@ -227,119 +234,121 @@
       <div class="stage">
         <img class="bg-mockup" src="./Mockup1.png" alt="Zoom Desktop Mockup" />
 
-        <div class="card" role="group" aria-label="待办列表">
-          <img class="completion-img" src="./Finish1.png" alt="Completion" style="display: none;" />
-          <video class="confetti-video" style="display: none; position: absolute; top: 20%; left: 50%; transform: translateX(-50%); width: 148px; height: 164px; object-fit: cover; z-index: 30; pointer-events: none;" muted loop playsinline>
-            <source src="./Confetti.mp4" type="video/mp4" />
-          </video>
+        <div class="card-anchor">
+          <div class="card" role="group" aria-label="待办列表">
+            <img class="completion-img" src="./Finish1.png" alt="Completion" style="display: none;" />
+            <video class="confetti-video" style="display: none; position: absolute; top: 20%; left: 50%; transform: translateX(-50%); width: 148px; height: 164px; object-fit: cover; z-index: 30; pointer-events: none;" muted loop playsinline>
+              <source src="./Confetti.mp4" type="video/mp4" />
+            </video>
 
-          <div class="header">
-            <div class="titlebar">
-              <span class="icon-rocket" aria-hidden="true">
-                <img src="./rocket.png" alt="" />
-              </span>
-              <span>Get Started</span>
+            <div class="header">
+              <div class="titlebar">
+                <span class="icon-rocket" aria-hidden="true">
+                  <img src="./rocket.png" alt="" />
+                </span>
+                <span>Get Started</span>
+              </div>
+              <button class="chevron" type="button" aria-label="折叠/展开">
+                <img id="chev" src="./Chevron.png" alt="" />
+              </button>
             </div>
-            <button class="chevron" type="button" aria-label="折叠/展开">
-              <img id="chev" src="./Chevron.png" alt="" />
-            </button>
-          </div>
 
-          <div class="progress" aria-label="完成进度">
-            <div class="track"><div class="bar" id="bar"></div></div>
-            <div class="count" id="count">0/6</div>
-          </div>
-
-          <div class="collapsible">
-            <div class="checklist">
-              <ul class="list">
-                <li class="item">
-                  <button class="dot" aria-label="完成此项" role="checkbox" aria-checked="false">
-                    <svg class="icon-incomplete" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7.5" stroke="#B6B6C2" stroke-width="1" fill="none"/></svg>
-                    <svg class="icon-complete" viewBox="0 0 16 16" aria-hidden="true">
-                      <circle cx="8" cy="8" r="8" fill="#72CD8C"/>
-                      <path d="M4 8.5L7 11.5" stroke="#FFFFFF" stroke-linecap="round"/>
-                      <path d="M7 11.5L12 5" stroke="#FFFFFF" stroke-linecap="round"/>
-                    </svg>
-                  </button>
-                  <div class="label-row">
-                    <div class="label"><span class="label-text">Turn on notifications</span></div>
-                    <img class="row-arrow" src="./Blue chevron.png" alt="" />
-                  </div>
-                </li>
-                <li class="item">
-                  <button class="dot" aria-label="完成此项" role="checkbox" aria-checked="false">
-                    <svg class="icon-incomplete" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7.5" stroke="#B6B6C2" stroke-width="1" fill="none"/></svg>
-                    <svg class="icon-complete" viewBox="0 0 16 16" aria-hidden="true">
-                      <circle cx="8" cy="8" r="8" fill="#72CD8C"/>
-                      <path d="M4 8.5L7 11.5" stroke="#FFFFFF" stroke-linecap="round"/>
-                      <path d="M7 11.5L12 5" stroke="#FFFFFF" stroke-linecap="round"/>
-                    </svg>
-                  </button>
-                  <div class="label-row">
-                    <div class="label"><span class="label-text">Connect your calendar</span></div>
-                    <img class="row-arrow" src="./Blue chevron.png" alt="" />
-                  </div>
-                </li>
-                <li class="item">
-                  <button class="dot" aria-label="完成此项" role="checkbox" aria-checked="false">
-                    <svg class="icon-incomplete" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7.5" stroke="#B6B6C2" stroke-width="1" fill="none"/></svg>
-                    <svg class="icon-complete" viewBox="0 0 16 16" aria-hidden="true">
-                      <circle cx="8" cy="8" r="8" fill="#72CD8C"/>
-                      <path d="M4 8.5L7 11.5" stroke="#FFFFFF" stroke-linecap="round"/>
-                      <path d="M7 11.5L12 5" stroke="#FFFFFF" stroke-linecap="round"/>
-                    </svg>
-                  </button>
-                  <div class="label-row">
-                    <div class="label"><span class="label-text">Allow screen sharing</span></div>
-                    <img class="row-arrow" src="./Blue chevron.png" alt="" />
-                  </div>
-                </li>
-                <li class="item">
-                  <button class="dot" aria-label="完成此项" role="checkbox" aria-checked="false">
-                    <svg class="icon-incomplete" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7.5" stroke="#B6B6C2" stroke-width="1" fill="none"/></svg>
-                    <svg class="icon-complete" viewBox="0 0 16 16" aria-hidden="true">
-                      <circle cx="8" cy="8" r="8" fill="#72CD8C"/>
-                      <path d="M4 8.5L7 11.5" stroke="#FFFFFF" stroke-linecap="round"/>
-                      <path d="M7 11.5L12 5" stroke="#FFFFFF" stroke-linecap="round"/>
-                    </svg>
-                  </button>
-                  <div class="label-row">
-                    <div class="label"><span class="label-text">Schedule a meeting</span></div>
-                    <img class="row-arrow" src="./Blue chevron.png" alt="" />
-                  </div>
-                </li>
-                <li class="item">
-                  <button class="dot" aria-label="完成此项" role="checkbox" aria-checked="false">
-                    <svg class="icon-incomplete" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7.5" stroke="#B6B6C2" stroke-width="1" fill="none"/></svg>
-                    <svg class="icon-complete" viewBox="0 0 16 16" aria-hidden="true">
-                      <circle cx="8" cy="8" r="8" fill="#72CD8C"/>
-                      <path d="M4 8.5L7 11.5" stroke="#FFFFFF" stroke-linecap="round"/>
-                      <path d="M7 11.5L12 5" stroke="#FFFFFF" stroke-linecap="round"/>
-                    </svg>
-                  </button>
-                  <div class="label-row">
-                    <div class="label"><span class="label-text">Add a virtual background</span></div>
-                    <img class="row-arrow" src="./Blue chevron.png" alt="" />
-                  </div>
-                </li>
-                <li class="item">
-                  <button class="dot" aria-label="完成此项" role="checkbox" aria-checked="false">
-                    <svg class="icon-incomplete" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7.5" stroke="#B6B6C2" stroke-width="1" fill="none"/></svg>
-                    <svg class="icon-complete" viewBox="0 0 16 16" aria-hidden="true">
-                      <circle cx="8" cy="8" r="8" fill="#72CD8C"/>
-                      <path d="M4 8.5L7 11.5" stroke="#FFFFFF" stroke-linecap="round"/>
-                      <path d="M7 11.5L12 5" stroke="#FFFFFF" stroke-linecap="round"/>
-                    </svg>
-                  </button>
-                  <div class="label-row">
-                    <div class="label"><span class="label-text">Upload a profile picture</span></div>
-                    <img class="row-arrow" src="./Blue chevron.png" alt="" />
-                  </div>
-                </li>
-              </ul>
+            <div class="progress" aria-label="完成进度">
+              <div class="track"><div class="bar" id="bar"></div></div>
+              <div class="count" id="count">0/6</div>
             </div>
-            <span class="footer-text">Don’t show again</span>
+
+            <div class="collapsible">
+              <div class="checklist">
+                <ul class="list">
+                  <li class="item">
+                    <button class="dot" aria-label="完成此项" role="checkbox" aria-checked="false">
+                      <svg class="icon-incomplete" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7.5" stroke="#B6B6C2" stroke-width="1" fill="none"/></svg>
+                      <svg class="icon-complete" viewBox="0 0 16 16" aria-hidden="true">
+                        <circle cx="8" cy="8" r="8" fill="#72CD8C"/>
+                        <path d="M4 8.5L7 11.5" stroke="#FFFFFF" stroke-linecap="round"/>
+                        <path d="M7 11.5L12 5" stroke="#FFFFFF" stroke-linecap="round"/>
+                      </svg>
+                    </button>
+                    <div class="label-row">
+                      <div class="label"><span class="label-text">Turn on notifications</span></div>
+                      <img class="row-arrow" src="./Blue chevron.png" alt="" />
+                    </div>
+                  </li>
+                  <li class="item">
+                    <button class="dot" aria-label="完成此项" role="checkbox" aria-checked="false">
+                      <svg class="icon-incomplete" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7.5" stroke="#B6B6C2" stroke-width="1" fill="none"/></svg>
+                      <svg class="icon-complete" viewBox="0 0 16 16" aria-hidden="true">
+                        <circle cx="8" cy="8" r="8" fill="#72CD8C"/>
+                        <path d="M4 8.5L7 11.5" stroke="#FFFFFF" stroke-linecap="round"/>
+                        <path d="M7 11.5L12 5" stroke="#FFFFFF" stroke-linecap="round"/>
+                      </svg>
+                    </button>
+                    <div class="label-row">
+                      <div class="label"><span class="label-text">Connect your calendar</span></div>
+                      <img class="row-arrow" src="./Blue chevron.png" alt="" />
+                    </div>
+                  </li>
+                  <li class="item">
+                    <button class="dot" aria-label="完成此项" role="checkbox" aria-checked="false">
+                      <svg class="icon-incomplete" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7.5" stroke="#B6B6C2" stroke-width="1" fill="none"/></svg>
+                      <svg class="icon-complete" viewBox="0 0 16 16" aria-hidden="true">
+                        <circle cx="8" cy="8" r="8" fill="#72CD8C"/>
+                        <path d="M4 8.5L7 11.5" stroke="#FFFFFF" stroke-linecap="round"/>
+                        <path d="M7 11.5L12 5" stroke="#FFFFFF" stroke-linecap="round"/>
+                      </svg>
+                    </button>
+                    <div class="label-row">
+                      <div class="label"><span class="label-text">Allow screen sharing</span></div>
+                      <img class="row-arrow" src="./Blue chevron.png" alt="" />
+                    </div>
+                  </li>
+                  <li class="item">
+                    <button class="dot" aria-label="完成此项" role="checkbox" aria-checked="false">
+                      <svg class="icon-incomplete" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7.5" stroke="#B6B6C2" stroke-width="1" fill="none"/></svg>
+                      <svg class="icon-complete" viewBox="0 0 16 16" aria-hidden="true">
+                        <circle cx="8" cy="8" r="8" fill="#72CD8C"/>
+                        <path d="M4 8.5L7 11.5" stroke="#FFFFFF" stroke-linecap="round"/>
+                        <path d="M7 11.5L12 5" stroke="#FFFFFF" stroke-linecap="round"/>
+                      </svg>
+                    </button>
+                    <div class="label-row">
+                      <div class="label"><span class="label-text">Schedule a meeting</span></div>
+                      <img class="row-arrow" src="./Blue chevron.png" alt="" />
+                    </div>
+                  </li>
+                  <li class="item">
+                    <button class="dot" aria-label="完成此项" role="checkbox" aria-checked="false">
+                      <svg class="icon-incomplete" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7.5" stroke="#B6B6C2" stroke-width="1" fill="none"/></svg>
+                      <svg class="icon-complete" viewBox="0 0 16 16" aria-hidden="true">
+                        <circle cx="8" cy="8" r="8" fill="#72CD8C"/>
+                        <path d="M4 8.5L7 11.5" stroke="#FFFFFF" stroke-linecap="round"/>
+                        <path d="M7 11.5L12 5" stroke="#FFFFFF" stroke-linecap="round"/>
+                      </svg>
+                    </button>
+                    <div class="label-row">
+                      <div class="label"><span class="label-text">Add a virtual background</span></div>
+                      <img class="row-arrow" src="./Blue chevron.png" alt="" />
+                    </div>
+                  </li>
+                  <li class="item">
+                    <button class="dot" aria-label="完成此项" role="checkbox" aria-checked="false">
+                      <svg class="icon-incomplete" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7.5" stroke="#B6B6C2" stroke-width="1" fill="none"/></svg>
+                      <svg class="icon-complete" viewBox="0 0 16 16" aria-hidden="true">
+                        <circle cx="8" cy="8" r="8" fill="#72CD8C"/>
+                        <path d="M4 8.5L7 11.5" stroke="#FFFFFF" stroke-linecap="round"/>
+                        <path d="M7 11.5L12 5" stroke="#FFFFFF" stroke-linecap="round"/>
+                      </svg>
+                    </button>
+                    <div class="label-row">
+                      <div class="label"><span class="label-text">Upload a profile picture</span></div>
+                      <img class="row-arrow" src="./Blue chevron.png" alt="" />
+                    </div>
+                  </li>
+                </ul>
+              </div>
+              <span class="footer-text">Don’t show again</span>
+            </div>
           </div>
         </div>
       </div>
